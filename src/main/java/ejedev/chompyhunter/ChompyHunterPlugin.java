@@ -256,6 +256,14 @@ public class ChompyHunterPlugin extends Plugin{
     }
 
     @Subscribe
+    private void onMenuEntryAdded(MenuEntryAdded event) {
+        // with 3 toads (the most you can carry) left-click on a swamp toad walks instead of inflating
+        if (config.walkWhenFull() && toadsInInventory >= 3 && event.getOption().equals("Inflate")) {
+            event.getMenuEntry().setDeprioritized(true);
+        }
+    }
+
+    @Subscribe
     private void onItemContainerChanged(ItemContainerChanged event) {
         if (event.getContainerId() != 93) { // 93 = inventory
             return;
