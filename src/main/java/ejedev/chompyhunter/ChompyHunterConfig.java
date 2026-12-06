@@ -78,12 +78,32 @@ public interface ChompyHunterConfig extends Config
         return true;
     }
     @ConfigItem(
+        keyName = "showChompyArrows",
+        name = "Off-screen arrows",
+        description = "Shows an arrow at the edge of the screen pointing to chompies that are off screen",
+        position = 8
+    )
+    default boolean showChompyArrows()
+    {
+        return true;
+    }
+    @ConfigItem(
         keyName = "walkWhenFull",
         name = "Walk here at 3 toads",
         description = "With 3 bloated toads in your inventory, left-clicking a swamp toad walks there instead of trying to inflate it",
         position = 9
     )
     default boolean walkWhenFull()
+    {
+        return true;
+    }
+    @ConfigItem(
+        keyName = "showPlayerArrows",
+        name = "Arrows by your character",
+        description = "Shows a small arrow next to your character pointing at each chompy (red while it is eating a toad)",
+        position = 10
+    )
+    default boolean showPlayerArrows()
     {
         return true;
     }
