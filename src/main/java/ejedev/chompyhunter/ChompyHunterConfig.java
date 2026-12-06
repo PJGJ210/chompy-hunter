@@ -47,4 +47,44 @@ public interface ChompyHunterConfig extends Config
 {
     return 60;
 }
+    @ConfigItem(
+        keyName = "showActionTimer",
+        name = "Action timer",
+        description = "Shows the ticks until you can act again after inflating or placing a toad, above your head (green = click now)",
+        position = 5
+    )
+    default boolean showActionTimer()
+    {
+        return true;
+    }
+    @ConfigItem(
+        keyName = "showToadIcons",
+        name = "Toad icons",
+        description = "Shows one icon above your head per bloated toad in your inventory",
+        position = 6
+    )
+    default boolean showToadIcons()
+    {
+        return true;
+    }
+    @ConfigItem(
+        keyName = "showToadTimers",
+        name = "Toad timers",
+        description = "Shows a pie timer on each toad you placed until it explodes",
+        position = 7
+    )
+    default boolean showToadTimers()
+    {
+        return true;
+    }
+    @ConfigItem(
+        keyName = "walkWhenFull",
+        name = "Walk here at 3 toads",
+        description = "With 3 bloated toads in your inventory, left-clicking a swamp toad walks there instead of trying to inflate it",
+        position = 9
+    )
+    default boolean walkWhenFull()
+    {
+        return true;
+    }
 }
