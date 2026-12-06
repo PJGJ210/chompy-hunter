@@ -53,6 +53,11 @@ public class ChompyHunterOverlay extends Overlay {
                 plugin.getChompies().remove(npc.getIndex());
                 continue;
             }
+            if (npc.getId() == ChompyHunterPlugin.LIVE_CHOMPY_ID && isEating(npc))
+            {
+                // busy eating a toad: it can't be attacked until it's done
+                color = Color.RED;
+            }
             if (npc.getId() == ChompyHunterPlugin.LIVE_CHOMPY_ID)
             {
                 renderPoly(graphics, color, objectClickbox);
@@ -64,6 +69,13 @@ public class ChompyHunterOverlay extends Overlay {
                 }
             }
         }
+    }
+
+    /** Eating a toad: it can't be attacked until it's done (see ChompyHunterPlugin.onGameTick). */
+    private boolean isEating(NPC chompy)
+    {
+        Integer until = plugin.getEatingUntil().get(chompy.getIndex());
+        return until != null && client.getTickCount() < until;
     }
 
     private void renderPoly(Graphics2D graphics, Color color, Shape polygon)
