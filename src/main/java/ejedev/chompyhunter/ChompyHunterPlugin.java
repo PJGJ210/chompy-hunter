@@ -40,6 +40,12 @@ public class ChompyHunterPlugin extends Plugin{
     static final int LIVE_CHOMPY_ID = NpcID.CHOMPY_BIRD;
     static final int DEAD_CHOMPY_ID = NpcID.CHOMPY_BIRD_1476;
     static final String AUTO_HIDE_KEY = "autoHide";
+    static final int BLOATED_TOAD_ITEM = 2875;
+    // ticks from the message until your next action can happen (measured in game)
+    private static final int INFLATE_DELAY_TICKS = 5;
+    private static final int PLACE_DELAY_TICKS = 3;
+    private static final String INFLATE_MESSAGE = "You manage to catch the toad and inflate it with the swamp gas.";
+    private static final String PLACE_MESSAGE = "You carefully place the bloated toad bait.";
     private static final Pattern Chompy_KC_REGEX = Pattern.compile("You've scratched up a total of.*");
 
     private static final List<Integer> CW_Feldhip_REGION_IDS = Arrays.asList(
@@ -67,7 +73,10 @@ public class ChompyHunterPlugin extends Plugin{
     {
         overlayManager.add(overlay);
         overlayManager.add(overlayInfo);
+        overlayManager.add(overlayPlayer);
         chompies.clear();
+        actionReadyTick = -1;
+        toadsInInventory = 0;
         ChompyKills = 0;
         ChompyTotalKills = 0;
         StartTime = null;
@@ -80,6 +89,7 @@ public class ChompyHunterPlugin extends Plugin{
     {
         overlayManager.remove(overlay);
         overlayManager.remove(overlayInfo);
+        overlayManager.remove(overlayPlayer);
         chompies.clear();
         ChompyKills = 0;
         ChompyTotalKills = 0;
@@ -90,6 +100,13 @@ public class ChompyHunterPlugin extends Plugin{
 
     @Getter(AccessLevel.PACKAGE)
     private final Map<Integer, Chompy> chompies = new HashMap<>();
+
+    // game tick on which the player can act again after inflating or placing a toad
+    @Getter(AccessLevel.PACKAGE)
+    private int actionReadyTick = -1;
+
+    @Getter(AccessLevel.PACKAGE)
+    private int toadsInInventory;
 
     @Getter(AccessLevel.PACKAGE)
     private int ChompyKills;
@@ -111,6 +128,9 @@ public class ChompyHunterPlugin extends Plugin{
     private ChompyHunterInfoOverlay overlayInfo;
 
     @Inject
+    private ChompyHunterPlayerOverlay overlayPlayer;
+
+    @Inject
     private Notifier notifier;
 
     public boolean getPanelEnabled()
@@ -120,6 +140,13 @@ public class ChompyHunterPlugin extends Plugin{
 
     @Subscribe
     public void onChatMessage(ChatMessage chatMessage) {
+        if (chatMessage.getType() == ChatMessageType.SPAM) {
+            if (chatMessage.getMessage().equals(INFLATE_MESSAGE)) {
+                actionReadyTick = client.getTickCount() + INFLATE_DELAY_TICKS;
+            } else if (chatMessage.getMessage().equals(PLACE_MESSAGE)) {
+                actionReadyTick = client.getTickCount() + PLACE_DELAY_TICKS;
+            }
+        }
         if (chatMessage.getMessage().equals("You scratch a notch on your bow for the chompy bird kill.") && chatMessage.getType() == ChatMessageType.SPAM) {
             if (StartTime == null) {
                 StartTime = Instant.now();
@@ -204,6 +231,20 @@ public class ChompyHunterPlugin extends Plugin{
                 PluginTimeout = null;
             }
         }
+    }
+
+    @Subscribe
+    private void onItemContainerChanged(ItemContainerChanged event) {
+        if (event.getContainerId() != 93) { // 93 = inventory
+            return;
+        }
+        int count = 0;
+        for (Item item : event.getItemContainer().getItems()) {
+            if (item.getId() == BLOATED_TOAD_ITEM) {
+                count += item.getQuantity();
+            }
+        }
+        toadsInInventory = count;
     }
 
     @Subscribe
