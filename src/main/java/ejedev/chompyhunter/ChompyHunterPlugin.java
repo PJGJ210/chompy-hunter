@@ -48,6 +48,10 @@ public class ChompyHunterPlugin extends Plugin{
     // ticks from the message until your next action can happen (measured in game)
     private static final int INFLATE_DELAY_TICKS = 5;
     private static final int PLACE_DELAY_TICKS = 3;
+    // measured in game: a chompy plays 6761 when it starts eating a toad, and can be attacked again
+    // about 5 ticks after that animation starts
+    static final int CHOMPY_EATING_ANIM = 6761;
+    private static final int EATING_TICKS = 5;
     private static final String INFLATE_MESSAGE = "You manage to catch the toad and inflate it with the swamp gas.";
     private static final String PLACE_MESSAGE = "You carefully place the bloated toad bait.";
     private static final Pattern Chompy_KC_REGEX = Pattern.compile("You've scratched up a total of.*");
@@ -80,6 +84,7 @@ public class ChompyHunterPlugin extends Plugin{
         overlayManager.add(overlayPlayer);
         chompies.clear();
         placedToads.clear();
+        eatingUntil.clear();
         actionReadyTick = -1;
         placeTick = -1;
         toadsInInventory = 0;
@@ -110,6 +115,10 @@ public class ChompyHunterPlugin extends Plugin{
 
     @Getter(AccessLevel.PACKAGE)
     private final Map<Integer, PlacedToad> placedToads = new HashMap<>();
+
+    // chompy index -> game tick from which it can be attacked again after eating a toad
+    @Getter(AccessLevel.PACKAGE)
+    private final Map<Integer, Integer> eatingUntil = new HashMap<>();
 
     // game tick on which the player can act again after inflating or placing a toad
     @Getter(AccessLevel.PACKAGE)
@@ -279,6 +288,14 @@ public class ChompyHunterPlugin extends Plugin{
 
     @Subscribe
     private void onGameTick(GameTick tick) {
+        int now = client.getTickCount();
+        eatingUntil.values().removeIf(until -> until <= now);
+        for (Chompy chompy : chompies.values()) {
+            NPC npc = chompy.getNpc();
+            if (npc != null && npc.getAnimation() == CHOMPY_EATING_ANIM && !eatingUntil.containsKey(npc.getIndex())) {
+                eatingUntil.put(npc.getIndex(), now + EATING_TICKS);
+            }
+        }
         if(panelEnabled && config.autoHide()) {
             checkRegion();
         }
