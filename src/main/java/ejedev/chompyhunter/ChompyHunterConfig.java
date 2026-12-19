@@ -77,4 +77,14 @@ public interface ChompyHunterConfig extends Config
     {
         return true;
     }
+    @ConfigItem(
+        keyName = "walkWhenFull",
+        name = "Walk here at 3 toads",
+        description = "With 3 bloated toads in your inventory, left-clicking a swamp toad walks there instead of trying to inflate it",
+        position = 9
+    )
+    default boolean walkWhenFull()
+    {
+        return true;
+    }
 }
