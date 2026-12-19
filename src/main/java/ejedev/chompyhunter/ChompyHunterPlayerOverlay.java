@@ -5,8 +5,11 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.time.Duration;
+import java.time.Instant;
 import javax.inject.Inject;
 import net.runelite.api.Client;
+import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.Point;
 import net.runelite.client.game.ItemManager;
@@ -15,10 +18,12 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.util.ImageUtil;
+import net.runelite.client.ui.overlay.components.ProgressPieComponent;
 
 /**
  * Draws above the player: ticks until the next action can happen (after inflating or placing a
- * toad) and one icon per bloated toad in the inventory.
+ * toad) and one icon per bloated toad in the inventory. Also draws a pie timer on each placed toad
+ * showing how long until it explodes.
  */
 public class ChompyHunterPlayerOverlay extends Overlay
 {
@@ -45,6 +50,11 @@ public class ChompyHunterPlayerOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
+        if (config.showToadTimers())
+        {
+            renderToadTimers(graphics);
+        }
+
         Player me = client.getLocalPlayer();
         if (me == null)
         {
@@ -118,5 +128,33 @@ public class ChompyHunterPlayerOverlay extends Overlay
         }
         graphics.setColor(color);
         graphics.drawString(text, x, y);
+    }
+
+    private void renderToadTimers(Graphics2D graphics)
+    {
+        Instant now = Instant.now();
+        for (PlacedToad toad : plugin.getPlacedToads().values())
+        {
+            NPC npc = toad.getNpc();
+            long msLeft = Duration.between(now, toad.getExplodeTime()).toMillis();
+            if (msLeft <= 0)
+            {
+                continue;
+            }
+            Point p = npc.getCanvasTextLocation(graphics, "", npc.getLogicalHeight() + 20);
+            if (p == null)
+            {
+                continue;
+            }
+            double left = msLeft / (double) ChompyHunterPlugin.TOAD_LIFETIME_MS;
+            Color color = left > 0.5 ? Color.GREEN : left > 0.25 ? Color.ORANGE : Color.RED;
+            ProgressPieComponent pie = new ProgressPieComponent();
+            pie.setPosition(p);
+            pie.setProgress(left);
+            pie.setDiameter(18);
+            pie.setFill(new Color(color.getRed(), color.getGreen(), color.getBlue(), 120));
+            pie.setBorderColor(color);
+            pie.render(graphics);
+        }
     }
 }

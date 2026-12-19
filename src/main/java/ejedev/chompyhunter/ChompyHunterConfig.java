@@ -67,4 +67,14 @@ public interface ChompyHunterConfig extends Config
     {
         return true;
     }
+    @ConfigItem(
+        keyName = "showToadTimers",
+        name = "Toad timers",
+        description = "Shows a pie timer on each toad you placed until it explodes",
+        position = 7
+    )
+    default boolean showToadTimers()
+    {
+        return true;
+    }
 }
